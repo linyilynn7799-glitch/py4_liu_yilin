@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if book %}Edit book{% else %}New book{% endif %} · Library{% endblock %}
+{% block content %}
+<h1>{% if book %}Edit book{% else %}Add a book{% endif %}</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form class="form-card" method="post" action="{% if book %}/books/{{ book.id }}/edit{% else %}/books/new{% endif %}">
+  <label>
+    Title
+    <input type="text" name="title" value="{{ book.title if book else '' }}" required>
+  </label>
+  <label>
+    Author
+    <input type="text" name="author" value="{{ book.author if book else '' }}" required>
+  </label>
+  <label>
+    Year
+    <input type="number" name="year" value="{{ book.year if book and book.year else '' }}" min="0" max="2100">
+  </label>
+  <div class="actions">
+    <button type="submit">Save</button>
+    <a class="button secondary" href="{% if book %}/books/{{ book.id }}{% else %}/{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

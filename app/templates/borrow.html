@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Borrow {{ book.title }} · Library{% endblock %}
+{% block content %}
+<p><a href="/books/{{ book.id }}">← {{ book.title }}</a></p>
+<h1>Borrow "{{ book.title }}"</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form class="form-card" method="post" action="/books/{{ book.id }}/borrow">
+  <label>
+    Borrower
+    <input type="text" name="borrower" value="{{ borrower or '' }}" required>
+  </label>
+  <label>
+    Due date
+    <input type="date" name="due_date" value="{{ default_due }}" required>
+  </label>
+  <div class="actions">
+    <button type="submit">Lend book</button>
+    <a class="button secondary" href="/books/{{ book.id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

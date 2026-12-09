@@ -18,9 +18,12 @@
 
 - FastAPI application with Jinja2 templates and SQLite storage
 - Database layer that creates tables and demo books at startup
-- Book catalogue page with computed availability status
+- Book catalogue with status badges, status filtering and text search
+- Book creation, editing and deleting pages with form validation
+- Loan workflow: borrow a book, return a loan and view loan history
+- Deleting a book removes its loans through a cascading foreign key
 - Signed session and password hashing helpers
-- Test configuration that uses a temporary database
+- 12 pytest tests using a temporary database
 
 ## Running on your computer
 

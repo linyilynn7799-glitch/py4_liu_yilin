@@ -1,7 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Books · Library{% endblock %}
 {% block content %}
-<h1>Book catalogue</h1>
+<div class="page-head">
+  <h1>Book catalogue</h1>
+  <a class="button" href="/books/new">Add book</a>
+</div>
+
+<form class="filter" method="get" action="/">
+  <label>
+    Status
+    <select name="status">
+      <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
+      <option value="available" {% if status == "available" %}selected{% endif %}>Available</option>
+      <option value="on loan" {% if status == "on loan" %}selected{% endif %}>On loan</option>
+      <option value="overdue" {% if status == "overdue" %}selected{% endif %}>Overdue</option>
+    </select>
+  </label>
+  <label>
+    Search
+    <input type="search" name="q" value="{{ q }}" placeholder="Title or author">
+  </label>
+  <button type="submit">Apply</button>
+</form>
+
 <table>
   <thead>
     <tr>
@@ -14,7 +35,7 @@
   <tbody>
     {% for book in books %}
     <tr>
-      <td>{{ book.title }}</td>
+      <td><a href="/books/{{ book.id }}">{{ book.title }}</a></td>
       <td>{{ book.author }}</td>
       <td>{{ book.year or "—" }}</td>
       <td>
@@ -22,7 +43,7 @@
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="4">No books yet.</td></tr>
+    <tr><td colspan="4">No books match this filter.</td></tr>
     {% endfor %}
   </tbody>
 </table>

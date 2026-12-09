@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Loans · Library{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Book</th>
+      <th>Borrower</th>
+      <th>Borrowed</th>
+      <th>Due</th>
+      <th>Returned</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan in loans %}
+    <tr>
+      <td><a href="/books/{{ loan.book_id }}">{{ loan.book_title }}</a></td>
+      <td>{{ loan.borrower }}</td>
+      <td>{{ loan.borrow_date }}</td>
+      <td>{{ loan.due_date }}</td>
+      <td>{{ loan.returned_at or "—" }}</td>
+      <td>
+        {% if not loan.returned_at %}
+        <form method="post" action="/loans/{{ loan.id }}/return">
+          <button type="submit">Return</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No loans yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

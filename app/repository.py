@@ -1,0 +1,128 @@
+"""Data access functions for books and loans."""
+
+import sqlite3
+from datetime import date
+from typing import Optional
+
+from .models import book_status
+
+
+def list_books(
+    conn: sqlite3.Connection, status: str = "all", query: str = ""
+) -> list[dict]:
+    """Return books with computed status, optionally filtered and searched."""
+    rows = conn.execute(
+        "SELECT id, title, author, year FROM books ORDER BY id"
+    ).fetchall()
+    books = [dict(row) | {"status": book_status(row["id"], conn)} for row in rows]
+    if query:
+        needle = query.strip().lower()
+        books = [
+            book
+            for book in books
+            if needle in book["title"].lower() or needle in book["author"].lower()
+        ]
+    if status in {"available", "on loan", "overdue"}:
+        books = [book for book in books if book["status"] == status]
+    return books
+
+
+def get_book(conn: sqlite3.Connection, book_id: int) -> Optional[dict]:
+    """Return one book with its status, or None when it does not exist."""
+    row = conn.execute(
+        "SELECT id, title, author, year FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    if row is None:
+        return None
+    return dict(row) | {"status": book_status(book_id, conn)}
+
+
+def create_book(
+    conn: sqlite3.Connection, title: str, author: str, year: Optional[int]
+) -> int:
+    """Insert a book and return its id."""
+    cursor = conn.execute(
+        "INSERT INTO books (title, author, year) VALUES (?, ?, ?)",
+        (title, author, year),
+    )
+    conn.commit()
+    return int(cursor.lastrowid)
+
+
+def update_book(
+    conn: sqlite3.Connection,
+    book_id: int,
+    title: str,
+    author: str,
+    year: Optional[int],
+) -> None:
+    """Update all editable fields of a book."""
+    conn.execute(
+        "UPDATE books SET title = ?, author = ?, year = ? WHERE id = ?",
+        (title, author, year, book_id),
+    )
+    conn.commit()
+
+
+def delete_book(conn: sqlite3.Connection, book_id: int) -> None:
+    """Delete a book; its loans are removed by the foreign key cascade."""
+    conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
+    conn.commit()
+
+
+def get_loan(conn: sqlite3.Connection, loan_id: int) -> Optional[dict]:
+    """Return one loan joined with its book title."""
+    row = conn.execute(
+        """
+        SELECT loans.id, loans.book_id, books.title AS book_title,
+               loans.borrower, loans.borrow_date, loans.due_date, loans.returned_at
+        FROM loans JOIN books ON books.id = loans.book_id
+        WHERE loans.id = ?
+        """,
+        (loan_id,),
+    ).fetchone()
+    return dict(row) if row is not None else None
+
+
+def list_loans(
+    conn: sqlite3.Connection, book_id: Optional[int] = None
+) -> list[dict]:
+    """Return loans, optionally restricted to one book."""
+    query = """
+        SELECT loans.id, loans.book_id, books.title AS book_title,
+               loans.borrower, loans.borrow_date, loans.due_date, loans.returned_at
+        FROM loans JOIN books ON books.id = loans.book_id
+    """
+    params: tuple = ()
+    if book_id is not None:
+        query += " WHERE loans.book_id = ?"
+        params = (book_id,)
+    query += " ORDER BY loans.id DESC"
+    return [dict(row) for row in conn.execute(query, params).fetchall()]
+
+
+def borrow_book(
+    conn: sqlite3.Connection, book_id: int, borrower: str, due_date: str
+) -> int:
+    """Record a new loan and return its id."""
+    cursor = conn.execute(
+        """
+        INSERT INTO loans (book_id, borrower, borrow_date, due_date)
+        VALUES (?, ?, ?, ?)
+        """,
+        (book_id, borrower.strip(), date.today().isoformat(), due_date),
+    )
+    conn.commit()
+    return int(cursor.lastrowid)
+
+
+def return_loan(conn: sqlite3.Connection, loan_id: int) -> None:
+    """Mark an active loan as returned today."""
+    conn.execute(
+        """
+        UPDATE loans SET returned_at = ?
+        WHERE id = ? AND returned_at IS NULL
+        """,
+        (date.today().isoformat(), loan_id),
+    )
+    conn.commit()
