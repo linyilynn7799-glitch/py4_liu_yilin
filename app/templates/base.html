@@ -7,16 +7,22 @@
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
 <body>
-  <header>
-    <a class="brand" href="/">Library</a>
-    <nav>
-      <a href="/">Books</a>
-      <a href="/loans">Loans</a>
-      <a href="/books/new">Add book</a>
-    </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">L</span>
+        <span>Library</span>
+      </a>
+      <nav>
+        <a href="/">Books</a>
+        <a href="/loans">Loans</a>
+        <a href="/books/new">Add book</a>
+      </nav>
+    </div>
   </header>
-  <main>
+  <main class="page">
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">Python in Industrial Environment · Lab 4</footer>
 </body>
 </html>

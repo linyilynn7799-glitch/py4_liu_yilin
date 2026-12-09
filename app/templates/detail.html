@@ -1,55 +1,73 @@
 {% extends "base.html" %}
 {% block title %}{{ book.title }} · Library{% endblock %}
 {% block content %}
-<p><a href="/">← Books</a></p>
+<a class="back-link" href="/">← Back to books</a>
 
-<div class="page-head">
-  <div>
+<section class="detail-hero">
+  <div class="detail-main">
+    <span class="eyebrow">Book</span>
     <h1>{{ book.title }}</h1>
     <p class="meta">{{ book.author }}{% if book.year %} · {{ book.year }}{% endif %}</p>
   </div>
-  <span class="badge {{ book.status | replace(' ', '-') }}">{{ book.status }}</span>
+  <div class="detail-side">
+    <span class="badge {{ book.status | replace(' ', '-') }}">{{ book.status }}</span>
+    <div class="actions">
+      <a class="button secondary" href="/books/{{ book.id }}/edit">Edit</a>
+      {% if book.status == "available" %}
+      <a class="button" href="/books/{{ book.id }}/borrow">Borrow</a>
+      {% endif %}
+      <form method="post" action="/books/{{ book.id }}/delete" onsubmit="return confirm('Delete this book and all its loans?');">
+        <button class="danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Loan history</h2>
+  <p class="result-count">{{ loans|length }} record{{ "s" if loans|length != 1 else "" }}</p>
 </div>
 
-<div class="actions">
-  <a class="button secondary" href="/books/{{ book.id }}/edit">Edit</a>
-  {% if book.status == "available" %}
-  <a class="button" href="/books/{{ book.id }}/borrow">Borrow</a>
-  {% endif %}
-  <form method="post" action="/books/{{ book.id }}/delete" onsubmit="return confirm('Delete this book and all its loans?');">
-    <button class="danger" type="submit">Delete</button>
-  </form>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Borrower</th>
+        <th>Borrowed</th>
+        <th>Due</th>
+        <th>Status</th>
+        <th>Returned</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td>{{ loan.borrower }}</td>
+        <td>{{ loan.borrow_date }}</td>
+        <td>{{ loan.due_date }}</td>
+        <td>
+          {% if loan.returned_at %}
+          <span class="badge returned">returned</span>
+          {% elif loan.due_date < today %}
+          <span class="badge overdue">overdue</span>
+          {% else %}
+          <span class="badge active">active</span>
+          {% endif %}
+        </td>
+        <td>{{ loan.returned_at or "—" }}</td>
+        <td>
+          {% if not loan.returned_at %}
+          <form method="post" action="/loans/{{ loan.id }}/return">
+            <button class="small" type="submit">Return</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6"><div class="empty-state">No loans yet for this book.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
-
-<h2>Loan history</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Borrower</th>
-      <th>Borrowed</th>
-      <th>Due</th>
-      <th>Returned</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for loan in loans %}
-    <tr>
-      <td>{{ loan.borrower }}</td>
-      <td>{{ loan.borrow_date }}</td>
-      <td>{{ loan.due_date }}</td>
-      <td>{{ loan.returned_at or "—" }}</td>
-      <td>
-        {% if not loan.returned_at %}
-        <form method="post" action="/loans/{{ loan.id }}/return">
-          <button type="submit">Return</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5">No loans yet.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
 {% endblock %}

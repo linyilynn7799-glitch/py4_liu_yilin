@@ -2,13 +2,16 @@
 {% block title %}Books · Library{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Book catalogue</h1>
+  <div>
+    <h1>Book catalogue</h1>
+    <p class="page-subtitle">Browse, filter and manage the library collection.</p>
+  </div>
   <a class="button" href="/books/new">Add book</a>
 </div>
 
-<form class="filter" method="get" action="/">
+<form class="filter-card" method="get" action="/">
   <label>
-    Status
+    <span class="field-label">Status</span>
     <select name="status">
       <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
       <option value="available" {% if status == "available" %}selected{% endif %}>Available</option>
@@ -17,34 +20,40 @@
     </select>
   </label>
   <label>
-    Search
+    <span class="field-label">Search</span>
     <input type="search" name="q" value="{{ q }}" placeholder="Title or author">
   </label>
-  <button type="submit">Apply</button>
+  <button type="submit">Apply filter</button>
 </form>
 
-<table>
-  <thead>
-    <tr>
-      <th>Title</th>
-      <th>Author</th>
-      <th>Year</th>
-      <th>Status</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for book in books %}
-    <tr>
-      <td><a href="/books/{{ book.id }}">{{ book.title }}</a></td>
-      <td>{{ book.author }}</td>
-      <td>{{ book.year or "—" }}</td>
-      <td>
-        <span class="badge {{ book.status | replace(' ', '-') }}">{{ book.status }}</span>
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="4">No books match this filter.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="section-head">
+  <p class="result-count">{{ books|length }} book{{ "s" if books|length != 1 else "" }}</p>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Year</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td><a class="row-link" href="/books/{{ book.id }}">{{ book.title }}</a></td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.year or "—" }}</td>
+        <td>
+          <span class="badge {{ book.status | replace(' ', '-') }}">{{ book.status }}</span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4"><div class="empty-state">No books match this filter. Try changing the status or search text.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

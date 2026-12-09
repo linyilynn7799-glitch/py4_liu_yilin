@@ -98,7 +98,9 @@ def book_detail(
         raise HTTPException(status_code=404, detail="Book not found")
     loans = repository.list_loans(conn, book_id)
     return templates.TemplateResponse(
-        request, "detail.html", {"book": book, "loans": loans}
+        request,
+        "detail.html",
+        {"book": book, "loans": loans, "today": date.today().isoformat()},
     )
 
 
@@ -223,5 +225,7 @@ def loans_page(
     request: Request, conn: sqlite3.Connection = Depends(db.get_db)
 ):
     return templates.TemplateResponse(
-        request, "loans.html", {"loans": repository.list_loans(conn)}
+        request,
+        "loans.html",
+        {"loans": repository.list_loans(conn), "today": date.today().isoformat()},
     )

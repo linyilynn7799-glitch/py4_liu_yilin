@@ -1,25 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Borrow {{ book.title }} · Library{% endblock %}
 {% block content %}
-<p><a href="/books/{{ book.id }}">← {{ book.title }}</a></p>
-<h1>Borrow "{{ book.title }}"</h1>
+<a class="back-link" href="/books/{{ book.id }}">← Back to {{ book.title }}</a>
 
-{% if error %}
-<p class="error">{{ error }}</p>
-{% endif %}
+<div class="form-layout">
+  <form class="form-card" method="post" action="/books/{{ book.id }}/borrow">
+    <div class="card-head">
+      <h1>Borrow "{{ book.title }}"</h1>
+      <p>Record who is taking the book and when it should be returned.</p>
+    </div>
 
-<form class="form-card" method="post" action="/books/{{ book.id }}/borrow">
-  <label>
-    Borrower
-    <input type="text" name="borrower" value="{{ borrower or '' }}" required>
-  </label>
-  <label>
-    Due date
-    <input type="date" name="due_date" value="{{ default_due }}" required>
-  </label>
-  <div class="actions">
-    <button type="submit">Lend book</button>
-    <a class="button secondary" href="/books/{{ book.id }}">Cancel</a>
-  </div>
-</form>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <label>
+      <span class="field-label">Borrower</span>
+      <input type="text" name="borrower" value="{{ borrower or '' }}" placeholder="Full name" required>
+    </label>
+    <label>
+      <span class="field-label">Due date</span>
+      <input type="date" name="due_date" value="{{ default_due }}" required>
+    </label>
+    <p class="hint">The due date must be today or later.</p>
+
+    <div class="actions">
+      <button type="submit">Lend book</button>
+      <a class="button secondary" href="/books/{{ book.id }}">Cancel</a>
+    </div>
+  </form>
+</div>
 {% endblock %}
