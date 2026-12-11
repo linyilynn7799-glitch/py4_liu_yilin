@@ -155,3 +155,32 @@ def loan_status(loan: dict) -> str:
     if loan["due_date"] < date.today().isoformat():
         return "overdue"
     return "active"
+
+
+def create_user(conn: sqlite3.Connection, username: str, password_hash: str) -> int:
+    """Insert a user and return its id."""
+    cursor = conn.execute(
+        "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+        (username, password_hash),
+    )
+    conn.commit()
+    return int(cursor.lastrowid)
+
+
+def get_user_by_username(
+    conn: sqlite3.Connection, username: str
+) -> Optional[dict]:
+    """Return a user by username, or None."""
+    row = conn.execute(
+        "SELECT id, username, password_hash FROM users WHERE username = ?",
+        (username,),
+    ).fetchone()
+    return dict(row) if row is not None else None
+
+
+def get_user_by_id(conn: sqlite3.Connection, user_id: int) -> Optional[dict]:
+    """Return a user by id, or None."""
+    row = conn.execute(
+        "SELECT id, username FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    return dict(row) if row is not None else None

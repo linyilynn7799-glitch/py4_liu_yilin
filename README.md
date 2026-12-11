@@ -24,5 +24,6 @@
 - Deleting a book removes its loans through a cascading foreign key
 - JSON API at `/api/books` and `/api/loans` with GET, POST, PATCH and DELETE,
   returning 200, 201, 204, 404 and 422; interactive documentation at `/docs`
-- Signed session and password hashing helpers
-- 22 pytest tests using a temporary database
+- Registration, login and logout pages with PBKDF2 password hashes and a signed
+  session cookie; the signing key is read from `SESSION_SECRET_KEY`
+- 29 pytest tests using a temporary database

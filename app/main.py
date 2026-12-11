@@ -9,10 +9,11 @@ from typing import Optional
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
-from . import db, repository
+from . import auth, db, repository
 from .api import router as api_router
+from .auth_views import router as auth_router
+from .templating import templates
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -25,8 +26,23 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Library Service", lifespan=lifespan)
 app.include_router(api_router)
+app.include_router(auth_router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+@app.middleware("http")
+async def attach_current_user(request: Request, call_next):
+    """Expose the logged-in user to templates via request.state."""
+    if request.url.path.startswith("/static"):
+        return await call_next(request)
+    conn = db.connect()
+    try:
+        request.state.user = auth.user_from_token(
+            request.cookies.get(auth.COOKIE_NAME), conn
+        )
+    finally:
+        conn.close()
+    return await call_next(request)
 
 
 def parse_year(value: str) -> Optional[int]:

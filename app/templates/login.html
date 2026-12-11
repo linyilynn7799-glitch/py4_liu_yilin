@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in · Library{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <form class="form-card" method="post" action="/login">
+    <div class="card-head">
+      <h1>Log in</h1>
+      <p>Sign in to manage your books and loans.</p>
+    </div>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <label>
+      <span class="field-label">Username</span>
+      <input type="text" name="username" value="{{ username or '' }}" required>
+    </label>
+    <label>
+      <span class="field-label">Password</span>
+      <input type="password" name="password" required>
+    </label>
+
+    <div class="actions">
+      <button type="submit">Log in</button>
+      <a class="button secondary" href="/register">Create account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

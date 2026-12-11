@@ -4,10 +4,14 @@ import hashlib
 import hmac
 import os
 import secrets
+import sqlite3
 from typing import Optional
+
+from . import repository
 
 ALGORITHM = "pbkdf2_sha256"
 ITERATIONS = 200_000
+COOKIE_NAME = "library_session"
 
 
 def hash_password(password: str) -> str:
@@ -67,3 +71,13 @@ def read_session(token: Optional[str]) -> Optional[str]:
     if hmac.compare_digest(signature, expected.hexdigest()):
         return username
     return None
+
+
+def user_from_token(
+    token: Optional[str], conn: sqlite3.Connection
+) -> Optional[dict]:
+    """Look up the user identified by a signed session cookie."""
+    username = read_session(token)
+    if username is None:
+        return None
+    return repository.get_user_by_username(conn, username)

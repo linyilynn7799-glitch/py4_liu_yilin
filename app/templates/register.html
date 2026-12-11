@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Register · Library{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <form class="form-card" method="post" action="/register">
+    <div class="card-head">
+      <h1>Create an account</h1>
+      <p>Use at least 3 characters for the username and 8 for the password.</p>
+    </div>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <label>
+      <span class="field-label">Username</span>
+      <input type="text" name="username" value="{{ username or '' }}" minlength="3" required>
+    </label>
+    <label>
+      <span class="field-label">Password</span>
+      <input type="password" name="password" minlength="8" required>
+    </label>
+
+    <div class="actions">
+      <button type="submit">Register</button>
+      <a class="button secondary" href="/login">Have an account?</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

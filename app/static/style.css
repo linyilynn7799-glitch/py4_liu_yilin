@@ -91,6 +91,33 @@ nav a {
 
 nav a:hover { background: var(--accent-soft); color: var(--accent-dark); }
 
+.nav-user {
+  padding: 7px 12px;
+  color: var(--accent-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-form { margin: 0; }
+
+.link-button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.link-button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  transform: none;
+  box-shadow: none;
+}
+
 .page {
   max-width: 1080px;
   margin: 0 auto;
