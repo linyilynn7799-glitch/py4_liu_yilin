@@ -126,3 +126,32 @@ def return_loan(conn: sqlite3.Connection, loan_id: int) -> None:
         (date.today().isoformat(), loan_id),
     )
     conn.commit()
+
+
+def update_book_fields(
+    conn: sqlite3.Connection, book_id: int, changes: dict
+) -> None:
+    """Apply a partial update using only known column names."""
+    if not changes:
+        return
+    assignments = ", ".join(f"{field} = ?" for field in changes)
+    conn.execute(
+        f"UPDATE books SET {assignments} WHERE id = ?",
+        (*changes.values(), book_id),
+    )
+    conn.commit()
+
+
+def delete_loan(conn: sqlite3.Connection, loan_id: int) -> None:
+    """Remove a loan record."""
+    conn.execute("DELETE FROM loans WHERE id = ?", (loan_id,))
+    conn.commit()
+
+
+def loan_status(loan: dict) -> str:
+    """Return 'returned', 'overdue' or 'active' for a loan."""
+    if loan["returned_at"]:
+        return "returned"
+    if loan["due_date"] < date.today().isoformat():
+        return "overdue"
+    return "active"

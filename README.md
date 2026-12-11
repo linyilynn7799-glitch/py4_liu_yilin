@@ -22,5 +22,7 @@
 - Book creation, editing and deleting pages with form validation
 - Loan workflow: borrow a book, return a loan and view loan history
 - Deleting a book removes its loans through a cascading foreign key
+- JSON API at `/api/books` and `/api/loans` with GET, POST, PATCH and DELETE,
+  returning 200, 201, 204, 404 and 422; interactive documentation at `/docs`
 - Signed session and password hashing helpers
-- 12 pytest tests using a temporary database
+- 22 pytest tests using a temporary database
