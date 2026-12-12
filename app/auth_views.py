@@ -50,8 +50,10 @@ def register(
 
 
 @router.get("/login")
-def login_form(request: Request):
-    return templates.TemplateResponse(request, "login.html", {"error": None})
+def login_form(request: Request, next: str = ""):
+    return templates.TemplateResponse(
+        request, "login.html", {"error": None, "next": auth.safe_next(next)}
+    )
 
 
 @router.post("/login")
@@ -59,6 +61,7 @@ def login(
     request: Request,
     username: str = Form(...),
     password: str = Form(...),
+    next: str = Form(""),
     conn: sqlite3.Connection = Depends(db.get_db),
 ):
     user = repository.get_user_by_username(conn, username.strip())
@@ -66,10 +69,14 @@ def login(
         return templates.TemplateResponse(
             request,
             "login.html",
-            {"error": "Wrong username or password.", "username": username},
+            {
+                "error": "Wrong username or password.",
+                "username": username,
+                "next": auth.safe_next(next),
+            },
             status_code=400,
         )
-    response = RedirectResponse("/", status_code=303)
+    response = RedirectResponse(auth.safe_next(next), status_code=303)
     response.set_cookie(
         auth.COOKIE_NAME,
         auth.sign_session(user["username"]),

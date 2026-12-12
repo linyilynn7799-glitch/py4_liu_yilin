@@ -30,10 +30,18 @@ app.include_router(auth_router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
+PUBLIC_PATHS = {"/login", "/register", "/docs", "/redoc", "/openapi.json", "/favicon.ico"}
+
+
 @app.middleware("http")
 async def attach_current_user(request: Request, call_next):
-    """Expose the logged-in user to templates via request.state."""
-    if request.url.path.startswith("/static"):
+    """Expose the current user and require login for protected pages.
+
+    API requests are left to the router-level dependency, which returns 401,
+    while protected HTML pages redirect to /login with a next parameter.
+    """
+    path = request.url.path
+    if path.startswith("/static"):
         return await call_next(request)
     conn = db.connect()
     try:
@@ -42,6 +50,11 @@ async def attach_current_user(request: Request, call_next):
         )
     finally:
         conn.close()
+    if request.state.user is None and not path.startswith("/api"):
+        if path not in PUBLIC_PATHS:
+            return RedirectResponse(
+                auth.login_redirect(path, request.url.query), status_code=303
+            )
     return await call_next(request)
 
 
@@ -114,7 +127,7 @@ def book_detail(
     book = repository.get_book(conn, book_id)
     if book is None:
         raise HTTPException(status_code=404, detail="Book not found")
-    loans = repository.list_loans(conn, book_id)
+    loans = repository.list_loans(conn, book_id, request.state.user["id"])
     return templates.TemplateResponse(
         request,
         "detail.html",
@@ -223,18 +236,20 @@ def borrow_book(
             },
             status_code=400,
         )
-    repository.borrow_book(conn, book_id, borrower, due)
+    repository.borrow_book(conn, book_id, borrower, due, request.state.user["id"])
     return RedirectResponse(f"/books/{book_id}", status_code=303)
 
 
 @app.post("/loans/{loan_id}/return")
 def return_loan(
-    loan_id: int, conn: sqlite3.Connection = Depends(db.get_db)
+    request: Request,
+    loan_id: int,
+    conn: sqlite3.Connection = Depends(db.get_db),
 ):
-    loan = repository.get_loan(conn, loan_id)
+    loan = repository.get_loan(conn, loan_id, request.state.user["id"])
     if loan is None:
         raise HTTPException(status_code=404, detail="Loan not found")
-    repository.return_loan(conn, loan_id)
+    repository.return_loan(conn, loan_id, request.state.user["id"])
     return RedirectResponse(f"/books/{loan['book_id']}", status_code=303)
 
 
@@ -245,5 +260,8 @@ def loans_page(
     return templates.TemplateResponse(
         request,
         "loans.html",
-        {"loans": repository.list_loans(conn), "today": date.today().isoformat()},
+        {
+            "loans": repository.list_loans(conn, user_id=request.state.user["id"]),
+            "today": date.today().isoformat(),
+        },
     )

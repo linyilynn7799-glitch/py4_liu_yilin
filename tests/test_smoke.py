@@ -13,6 +13,7 @@ def client():
 
 
 def test_index_returns_demo_books(client):
+    client.post("/register", data={"username": "smokeuser", "password": "password123"})
     response = client.get("/")
     assert response.status_code == 200
     assert "Clean Code" in response.text

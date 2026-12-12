@@ -6,8 +6,11 @@ import os
 import secrets
 import sqlite3
 from typing import Optional
+from urllib.parse import quote
 
-from . import repository
+from fastapi import Depends, HTTPException, Request, status
+
+from . import db, repository
 
 ALGORITHM = "pbkdf2_sha256"
 ITERATIONS = 200_000
@@ -81,3 +84,30 @@ def user_from_token(
     if username is None:
         return None
     return repository.get_user_by_username(conn, username)
+
+
+def get_current_user(
+    request: Request, conn: sqlite3.Connection = Depends(db.get_db)
+) -> dict:
+    """FastAPI dependency: return the signed-in user or raise 401."""
+    user = user_from_token(request.cookies.get(COOKIE_NAME), conn)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Session"},
+        )
+    return user
+
+
+def login_redirect(path: str, query: str = "") -> str:
+    """Build the login URL including the page the user wanted to visit."""
+    target = path + (f"?{query}" if query else "")
+    return f"/login?next={quote(target, safe='')}"
+
+
+def safe_next(target: str) -> str:
+    """Only allow local absolute paths as post-login redirects."""
+    if target.startswith("/") and not target.startswith("//"):
+        return target
+    return "/"

@@ -9,6 +9,7 @@
     </div>
 
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <input type="hidden" name="next" value="{{ next or '' }}">
 
     <label>
       <span class="field-label">Username</span>

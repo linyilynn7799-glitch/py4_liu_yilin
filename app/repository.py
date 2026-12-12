@@ -70,62 +70,80 @@ def delete_book(conn: sqlite3.Connection, book_id: int) -> None:
     conn.commit()
 
 
-def get_loan(conn: sqlite3.Connection, loan_id: int) -> Optional[dict]:
-    """Return one loan joined with its book title."""
-    row = conn.execute(
-        """
+def get_loan(
+    conn: sqlite3.Connection, loan_id: int, user_id: Optional[int] = None
+) -> Optional[dict]:
+    """Return one loan, restricted to its owner when user_id is given."""
+    query = """
         SELECT loans.id, loans.book_id, books.title AS book_title,
                loans.borrower, loans.borrow_date, loans.due_date, loans.returned_at
         FROM loans JOIN books ON books.id = loans.book_id
         WHERE loans.id = ?
-        """,
-        (loan_id,),
-    ).fetchone()
+    """
+    params: list = [loan_id]
+    if user_id is not None:
+        query += " AND loans.user_id = ?"
+        params.append(user_id)
+    row = conn.execute(query, tuple(params)).fetchone()
     return dict(row) if row is not None else None
 
 
 def list_loans(
-    conn: sqlite3.Connection, book_id: Optional[int] = None
+    conn: sqlite3.Connection,
+    book_id: Optional[int] = None,
+    user_id: Optional[int] = None,
 ) -> list[dict]:
-    """Return loans, optionally restricted to one book."""
+    """Return loans, optionally restricted to one book and/or one owner."""
     query = """
         SELECT loans.id, loans.book_id, books.title AS book_title,
                loans.borrower, loans.borrow_date, loans.due_date, loans.returned_at
         FROM loans JOIN books ON books.id = loans.book_id
     """
-    params: tuple = ()
+    conditions = []
+    params: list = []
     if book_id is not None:
-        query += " WHERE loans.book_id = ?"
-        params = (book_id,)
+        conditions.append("loans.book_id = ?")
+        params.append(book_id)
+    if user_id is not None:
+        conditions.append("loans.user_id = ?")
+        params.append(user_id)
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
     query += " ORDER BY loans.id DESC"
-    return [dict(row) for row in conn.execute(query, params).fetchall()]
+    return [dict(row) for row in conn.execute(query, tuple(params)).fetchall()]
 
 
 def borrow_book(
-    conn: sqlite3.Connection, book_id: int, borrower: str, due_date: str
+    conn: sqlite3.Connection,
+    book_id: int,
+    borrower: str,
+    due_date: str,
+    user_id: int,
 ) -> int:
-    """Record a new loan and return its id."""
+    """Record a loan owned by user_id and return its id."""
     cursor = conn.execute(
         """
-        INSERT INTO loans (book_id, borrower, borrow_date, due_date)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO loans (book_id, user_id, borrower, borrow_date, due_date)
+        VALUES (?, ?, ?, ?, ?)
         """,
-        (book_id, borrower.strip(), date.today().isoformat(), due_date),
+        (book_id, user_id, borrower.strip(), date.today().isoformat(), due_date),
     )
     conn.commit()
     return int(cursor.lastrowid)
 
 
-def return_loan(conn: sqlite3.Connection, loan_id: int) -> None:
-    """Mark an active loan as returned today."""
-    conn.execute(
-        """
-        UPDATE loans SET returned_at = ?
-        WHERE id = ? AND returned_at IS NULL
-        """,
-        (date.today().isoformat(), loan_id),
-    )
+def return_loan(
+    conn: sqlite3.Connection, loan_id: int, user_id: Optional[int] = None
+) -> bool:
+    """Mark an active loan as returned today; only its owner may do so."""
+    query = "UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL"
+    params: list = [date.today().isoformat(), loan_id]
+    if user_id is not None:
+        query += " AND user_id = ?"
+        params.append(user_id)
+    cursor = conn.execute(query, tuple(params))
     conn.commit()
+    return cursor.rowcount > 0
 
 
 def update_book_fields(
@@ -142,10 +160,18 @@ def update_book_fields(
     conn.commit()
 
 
-def delete_loan(conn: sqlite3.Connection, loan_id: int) -> None:
-    """Remove a loan record."""
-    conn.execute("DELETE FROM loans WHERE id = ?", (loan_id,))
+def delete_loan(
+    conn: sqlite3.Connection, loan_id: int, user_id: Optional[int] = None
+) -> bool:
+    """Remove a loan record; only its owner may do so."""
+    query = "DELETE FROM loans WHERE id = ?"
+    params: list = [loan_id]
+    if user_id is not None:
+        query += " AND user_id = ?"
+        params.append(user_id)
+    cursor = conn.execute(query, tuple(params))
     conn.commit()
+    return cursor.rowcount > 0
 
 
 def loan_status(loan: dict) -> str:

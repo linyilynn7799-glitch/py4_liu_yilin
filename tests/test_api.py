@@ -14,6 +14,9 @@ FUTURE = (date.today() + timedelta(days=7)).isoformat()
 @pytest.fixture()
 def client():
     with TestClient(app) as test_client:
+        test_client.post(
+            "/register", data={"username": "apiuser", "password": "password123"}
+        )
         yield test_client
 
 

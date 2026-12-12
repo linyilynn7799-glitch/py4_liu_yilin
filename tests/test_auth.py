@@ -86,5 +86,6 @@ def test_logout_clears_session_cookie(client):
     response = client.post("/logout")
     assert response.status_code == 303
     assert auth.COOKIE_NAME not in client.cookies
-    page = client.get("/").text
-    assert "Log in" in page
+    page = client.get("/")
+    assert page.status_code == 303
+    assert "/login?next=" in page.headers["location"]
