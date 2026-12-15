@@ -38,6 +38,39 @@
   catalogue itself is shared between users so the catalogue CRUD stays usable
 - 42 pytest tests using a temporary database
 
+## Running locally
+
+```bash
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS / Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+
+# Windows PowerShell:
+$env:SESSION_SECRET_KEY = "replace-with-a-long-random-string"
+# macOS / Linux:
+export SESSION_SECRET_KEY="replace-with-a-long-random-string"
+
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/ for the catalogue and
+http://127.0.0.1:8000/docs for the interactive API documentation. The SQLite
+database (`library.db`) is created automatically and populated with demo books
+on first start. `SESSION_SECRET_KEY` must be set before using accounts; use any
+long random string and keep it out of the repository.
+
+Run the tests with:
+
+```bash
+python -m pytest -q
+```
+
+They use a temporary database and never touch `library.db`.
+
 ## Authentication
 
 The service uses a **signed session cookie** named `library_session`. Sign in
