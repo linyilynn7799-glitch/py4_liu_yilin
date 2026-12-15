@@ -12,7 +12,7 @@
 
 **Application:** TBD
 
-**Repository:** TBD
+**Repository:** https://github.com/linyilynn7799-glitch/py4_liu_yilin
 
 ## What is implemented
 
@@ -45,3 +45,28 @@ cookie is signed with `SESSION_SECRET_KEY`, which must be set as an environment
 variable. For `/api`, requests without a valid session return `401` with
 `WWW-Authenticate: Session`, so `/docs` "Try it out" calls work once you are
 signed in from the same browser.
+
+## Deployment
+
+The service is deployed on Render from `render.yaml` (Blueprint) in this repo.
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Runtime:** Python 3.12, pinned in `.python-version`
+- **Plan:** free
+- **Environment:** `SESSION_SECRET_KEY` is generated automatically by Render
+  (`generateValue: true`). Never put a real key in the repository.
+
+To create the service in the Render Dashboard, choose **New → Blueprint**,
+connect this GitHub repository, and Render will read `render.yaml` and apply
+the settings above automatically.
+
+### Limitations of the free plan
+
+- The service sleeps after a period of inactivity; the first request after a
+  wake-up can take about a minute.
+- SQLite stores `library.db` on the instance's temporary filesystem, which is
+  not persistent. All data (accounts, books and loans) is reset after a
+  redeploy or restart; the demo books are recreated automatically on startup.
+  Do not enter real personal data on the hosted version.
+- No custom domain is included on the free plan.
