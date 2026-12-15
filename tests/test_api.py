@@ -88,7 +88,7 @@ def test_api_borrow_and_return(client):
     book_id = find_book_id("Clean Code")
     response = client.post(
         "/api/loans",
-        json={"book_id": book_id, "borrower": "Alice", "due_date": FUTURE},
+        json={"book_id": book_id, "due_date": FUTURE},
     )
     assert response.status_code == 201
     loan = response.json()
@@ -103,7 +103,7 @@ def test_api_rejects_invalid_due_date(client):
     book_id = find_book_id("Clean Code")
     response = client.post(
         "/api/loans",
-        json={"book_id": book_id, "borrower": "Alice", "due_date": "not-a-date"},
+        json={"book_id": book_id, "due_date": "not-a-date"},
     )
     assert response.status_code == 422
 
@@ -112,7 +112,7 @@ def test_api_delete_loan_returns_204(client):
     book_id = find_book_id("Clean Code")
     created = client.post(
         "/api/loans",
-        json={"book_id": book_id, "borrower": "Alice", "due_date": FUTURE},
+        json={"book_id": book_id, "due_date": FUTURE},
     ).json()
     response = client.delete(f"/api/loans/{created['id']}")
     assert response.status_code == 204

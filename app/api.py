@@ -100,7 +100,7 @@ def api_borrow_book(
     loan_id = repository.borrow_book(
         conn,
         payload.book_id,
-        payload.borrower,
+        user["username"],
         payload.due_date.isoformat(),
         user["id"],
     )

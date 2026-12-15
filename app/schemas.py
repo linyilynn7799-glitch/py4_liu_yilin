@@ -32,5 +32,4 @@ class LoanCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     book_id: int = Field(gt=0)
-    borrower: str = Field(min_length=1, max_length=200)
     due_date: date

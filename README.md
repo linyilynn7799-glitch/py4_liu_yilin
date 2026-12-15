@@ -20,7 +20,9 @@
 - Database layer that creates tables and demo books at startup
 - Book catalogue with status badges, status filtering and text search
 - Book creation, editing and deleting pages with form validation
-- Loan workflow: borrow a book, return a loan and view loan history
+- Loan workflow: borrow a book, return a loan and view loan history; the
+  borrower is always the signed-in account and cannot be changed or forged
+  through the page form or the API payload
 - Deleting a book removes its loans through a cascading foreign key
 - JSON API at `/api/books` and `/api/loans` with GET, POST, PATCH and DELETE,
   returning 200, 201, 204, 404 and 422; interactive documentation at `/docs`
@@ -34,7 +36,7 @@
 - Loans are private to their owner: a user only lists, views, returns and
   deletes their own loans, and another user's loan returns `404`. The book
   catalogue itself is shared between users so the catalogue CRUD stays usable
-- 39 pytest tests using a temporary database
+- 42 pytest tests using a temporary database
 
 ## Authentication
 

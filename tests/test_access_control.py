@@ -90,18 +90,18 @@ def test_loan_is_visible_only_to_its_owner(client):
     book_id = clean_code_id()
     created = client.post(
         "/api/loans",
-        json={"book_id": book_id, "borrower": "Alice", "due_date": FUTURE},
+        json={"book_id": book_id, "due_date": FUTURE},
     )
     assert created.status_code == 201
     loan_id = created.json()["id"]
     assert loan_id in [loan["id"] for loan in client.get("/api/loans").json()]
-    assert "Alice" in client.get("/loans").text
+    assert "alice" in client.get("/loans").text
 
     client.cookies.clear()
     sign_up(client, "bob")
     assert client.get("/api/loans").json() == []
-    assert "Alice" not in client.get("/loans").text
-    assert "Alice" not in client.get(f"/books/{book_id}").text
+    assert "alice" not in client.get("/loans").text
+    assert "alice" not in client.get(f"/books/{book_id}").text
     assert client.get(f"/api/loans/{loan_id}").status_code == 404
 
 
@@ -110,7 +110,7 @@ def test_other_user_cannot_return_or_delete_loan(client):
     book_id = clean_code_id()
     created = client.post(
         "/api/loans",
-        json={"book_id": book_id, "borrower": "Alice", "due_date": FUTURE},
+        json={"book_id": book_id, "due_date": FUTURE},
     )
     assert created.status_code == 201
     loan_id = created.json()["id"]
@@ -136,3 +136,47 @@ def test_api_401_header_names_auth_method(client):
     response = client.get("/api/books")
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Session"
+
+
+def test_borrower_is_taken_from_login_not_page_form(client):
+    """A forged borrower field in the page form must be ignored."""
+    sign_up(client, "alice")
+    book_id = clean_code_id()
+    response = client.post(
+        f"/books/{book_id}/borrow",
+        data={"borrower": "Someone Else", "due_date": FUTURE},
+    )
+    assert response.status_code == 303
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT borrower FROM loans WHERE book_id = ?", (book_id,)
+        ).fetchone()
+        assert row["borrower"] == "alice"
+    finally:
+        conn.close()
+
+
+def test_borrower_is_taken_from_login_not_api_payload(client):
+    """A borrower key in the API payload must not override the logged-in user."""
+    sign_up(client, "alice")
+    book_id = clean_code_id()
+    created = client.post(
+        "/api/loans",
+        json={
+            "book_id": book_id,
+            "borrower": "Someone Else",
+            "due_date": FUTURE,
+        },
+    )
+    assert created.status_code == 201
+    assert created.json()["borrower"] == "alice"
+
+
+def test_borrow_form_shows_readonly_borrower(client):
+    """The borrow page displays the account name with no editable input."""
+    sign_up(client, "alice")
+    book_id = clean_code_id()
+    page = client.get(f"/books/{book_id}/borrow").text
+    assert "alice" in page
+    assert 'name="borrower"' not in page

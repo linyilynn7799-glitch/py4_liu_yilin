@@ -201,6 +201,7 @@ def borrow_form(
             "book": book,
             "error": None,
             "default_due": date.today().isoformat(),
+            "borrower": request.state.user["username"],
         },
     )
 
@@ -209,10 +210,10 @@ def borrow_form(
 def borrow_book(
     request: Request,
     book_id: int,
-    borrower: str = Form(...),
     due_date: str = Form(...),
     conn: sqlite3.Connection = Depends(db.get_db),
 ):
+    borrower = request.state.user["username"]
     book = repository.get_book(conn, book_id)
     if book is None:
         raise HTTPException(status_code=404, detail="Book not found")
@@ -220,8 +221,6 @@ def borrow_book(
     error = None
     if book["status"] != "available":
         error = "This book is already on loan."
-    elif not borrower.strip():
-        error = "Borrower name is required."
     elif due is None:
         error = "Due date must be today or later."
     if error:

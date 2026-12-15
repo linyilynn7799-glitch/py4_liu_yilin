@@ -7,15 +7,16 @@
   <form class="form-card" method="post" action="/books/{{ book.id }}/borrow">
     <div class="card-head">
       <h1>Borrow "{{ book.title }}"</h1>
-      <p>Record who is taking the book and when it should be returned.</p>
+      <p>Choose the return date. The borrower is your account and cannot be changed.</p>
     </div>
 
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-    <label>
+    <div class="readonly-field">
       <span class="field-label">Borrower</span>
-      <input type="text" name="borrower" value="{{ borrower or '' }}" placeholder="Full name" required>
-    </label>
+      <span class="readonly-value">{{ borrower }}</span>
+      <span class="hint">Set automatically from your account.</span>
+    </div>
     <label>
       <span class="field-label">Due date</span>
       <input type="date" name="due_date" value="{{ default_due }}" required>

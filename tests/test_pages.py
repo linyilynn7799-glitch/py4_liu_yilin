@@ -82,7 +82,7 @@ def test_delete_book_cascades_loans(client):
     )
     book_id = find_book_id("Doomed")
     client.post(
-        f"/books/{book_id}/borrow", data={"borrower": "Alice", "due_date": FUTURE}
+        f"/books/{book_id}/borrow", data={"due_date": FUTURE}
     )
     assert find_loan_id(book_id)
 
@@ -99,11 +99,11 @@ def test_delete_book_cascades_loans(client):
 def test_borrow_and_return(client):
     book_id = find_book_id("Clean Code")
     response = client.post(
-        f"/books/{book_id}/borrow", data={"borrower": "Alice", "due_date": FUTURE}
+        f"/books/{book_id}/borrow", data={"due_date": FUTURE}
     )
     assert response.status_code == 303
     detail = client.get(f"/books/{book_id}").text
-    assert "Alice" in detail
+    assert "pageuser" in detail
     assert "on loan" in detail
 
     loan_id = find_loan_id(book_id)
@@ -115,7 +115,7 @@ def test_borrow_and_return(client):
 def test_filter_by_status(client):
     book_id = find_book_id("Clean Code")
     client.post(
-        f"/books/{book_id}/borrow", data={"borrower": "Alice", "due_date": FUTURE}
+        f"/books/{book_id}/borrow", data={"due_date": FUTURE}
     )
     response = client.get("/", params={"status": "on loan"})
     assert "Clean Code" in response.text
@@ -131,10 +131,10 @@ def test_search_by_title(client):
 def test_borrow_rejects_second_loan(client):
     book_id = find_book_id("Clean Code")
     client.post(
-        f"/books/{book_id}/borrow", data={"borrower": "Alice", "due_date": FUTURE}
+        f"/books/{book_id}/borrow", data={"due_date": FUTURE}
     )
     response = client.post(
-        f"/books/{book_id}/borrow", data={"borrower": "Bob", "due_date": FUTURE}
+        f"/books/{book_id}/borrow", data={"due_date": FUTURE}
     )
     assert response.status_code == 400
     assert "already on loan" in response.text
