@@ -65,7 +65,13 @@
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="6"><div class="empty-state">No loans yet for this book.</div></td></tr>
+      <tr><td colspan="6"><div class="empty-state">
+        {% if book.status == "available" %}
+        No one has borrowed this book yet.
+        {% else %}
+        This book is currently on loan to another user. Loan details are private.
+        {% endif %}
+      </div></td></tr>
       {% endfor %}
     </tbody>
   </table>
