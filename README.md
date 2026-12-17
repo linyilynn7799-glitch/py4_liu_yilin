@@ -38,7 +38,7 @@
   catalogue itself is shared between users so the catalogue CRUD stays usable
 - 42 pytest tests using a temporary database
 
-## Running locally
+## Running on your computer
 
 ```bash
 python -m venv venv
